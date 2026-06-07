@@ -1,0 +1,15 @@
+.env
+.env.*
+.pytest_cache/
+__pycache__/
+*.pyc
+test_gymai.db
+gymai.db
+test_photo_to_plan.db
+test_user_profile.db
+.uploads/
+.claude/
+.vscode/
+gymai_coach.egg-info/
+.uvicorn.err.log
+.uvicorn.out.log

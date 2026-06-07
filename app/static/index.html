@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今日宜练 - 玄学训练面板</title>
+<link rel="stylesheet" href="/static/css/style.css?v=6">
+</head>
+<body>
+<div id="app">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h1 class="logo">🏋 今日宜练</h1>
+      <p class="logo-sub">玄学训练面板</p>
+    </div>
+    <ul class="nav-list">
+      <li><a href="#" class="nav-item active" data-view="dashboard"><span class="nav-icon">🏔</span> 首页</a></li>
+      <li><a href="#" class="nav-item" data-view="plan"><span class="nav-icon">📐</span> 今日计划</a></li>
+      <li><a href="#" class="nav-item" data-view="stats"><span class="nav-icon">📊</span> 训练统计</a></li>
+      <li><a href="#" class="nav-item" data-view="venue"><span class="nav-icon">🏮</span> 场馆风水</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <select id="theme-select" class="theme-select">
+        <option value="dark">🌙 玄夜</option>
+        <option value="light">☀️ 晨光</option>
+      </select>
+    </div>
+  </nav>
+
+  <main class="main-content" id="main-content">
+    <div class="loading-overlay" id="loading-overlay" style="display:none">
+      <div class="loading-spinner"></div>
+      <p id="loading-text">加载中...</p>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <section class="view active" id="view-dashboard">
+      <div class="hero-panel card">
+        <div class="hero-panel-inner">
+          <p class="hero-kicker">玄学训练 · 今日宜练</p>
+          <h2>欢迎来到今日宜练</h2>
+          <p class="view-desc">场馆风水可单独判断现场器械是否可用，但不会改变今日计划的主逻辑。</p>
+        </div>
+      </div>
+
+      <div class="dashboard-grid oracle-grid">
+        <div class="card dashboard-card mystic-card">
+          <div class="card-body center">
+            <div class="card-badge">今日计划</div>
+            <h3>今日宜练</h3>
+            <p class="card-copy" id="dash-plan-copy">根据恢复、历史、天气和场馆风水，自动生成今日训练方案。</p>
+            <div class="dash-value" id="dash-plan-state">待翻牌</div>
+            <button class="btn btn-sm btn-primary" onclick="switchView('plan')">查看计划</button>
+          </div>
+        </div>
+        <div class="card dashboard-card mystic-card">
+          <div class="card-body center">
+            <div class="card-badge">训练统计</div>
+            <h3>最近训练气场</h3>
+            <p class="card-copy">查看本周训练节律和累计记录。</p>
+            <div class="dashboard-stats-mini">
+              <div>
+                <div class="mini-stat" id="dash-stats-active-days">0</div>
+                <small>本周训练天数</small>
+              </div>
+              <div>
+                <div class="mini-stat" id="dash-stats-total">0</div>
+                <small>总记录</small>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-outline" onclick="switchView('stats')">去查看</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-plan">
+      <div class="view-header">
+        <h2>📐 今日计划</h2>
+        <p class="view-desc">打开页面即自动展示今日训练方案，每天只练一个主部位。</p>
+      </div>
+
+      <div class="card mystic-copy-card" id="plan-main-copy-card" style="display:none">
+        <div class="card-header">
+          <h3>✨ 今日玄学主文案</h3>
+          <span class="badge" id="plan-main-tone">气象</span>
+        </div>
+        <div class="card-body">
+          <p class="main-copy-text" id="plan-main-copy"></p>
+        </div>
+      </div>
+
+      <div id="plan-result" style="display:none">
+        <div class="card plan-decision" id="plan-decision-card">
+          <div class="card-header">
+            <h3 id="plan-title">计划标题</h3>
+            <span class="badge" id="plan-intensity-badge">medium</span>
+          </div>
+          <div class="card-body">
+            <div class="plan-section">
+              <strong>🌀 决策：</strong><span id="plan-reason"></span>
+            </div>
+            <div class="plan-section">
+              <strong>👣 主攻部位：</strong><span id="plan-target"></span>
+            </div>
+            <div class="plan-section" id="plan-rhythm-section">
+              <strong>📐 节律：</strong>
+              <p id="plan-rhythm-exp"></p>
+              <div class="tag-list">
+                <span class="tag tag-yi" id="plan-yi"></span>
+                <span class="tag tag-ji" id="plan-ji"></span>
+              </div>
+            </div>
+            <div class="plan-section">
+              <strong>挚言：</strong><em id="plan-encouragement"></em>
+            </div>
+            <p class="plan-id-text" id="plan-id-text">计划 ID: <code id="plan-id"></code></p>
+          </div>
+        </div>
+
+        <div class="card" id="plan-workout-card" style="display:none">
+          <div class="card-header">
+            <h3>🏋️ 训练内容</h3>
+            <div class="plan-meta">
+              <span class="meta-item">⏱ <span id="plan-duration"></span> 分钟</span>
+              <span class="meta-item">💪 <span id="plan-target-zh"></span></span>
+            </div>
+          </div>
+          <div class="card-body" id="plan-items"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-stats">
+      <div class="view-header">
+        <h2>📊 训练统计</h2>
+        <p class="view-desc">查看当前训练数据与趋势。</p>
+      </div>
+      <div class="card mystic-panel">
+        <div class="card-header">
+          <h3>🌙 统计对象</h3>
+          <span class="badge">当前训练者</span>
+        </div>
+        <div class="card-body">
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="loadStats()">📊 刷新统计</button>
+          </div>
+        </div>
+      </div>
+      <div id="stats-result" style="display:none">
+        <div class="stats-grid">
+          <div class="card stat-card">
+            <div class="stat-value" id="stat-active-days">0</div>
+            <div class="stat-label">本周训练天数</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-value" id="stat-total-exercises">0</div>
+            <div class="stat-label">本周动作总数</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-value" id="stat-avg-effort">-</div>
+            <div class="stat-label">平均努力程度</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-value" id="stat-current-streak">0</div>
+            <div class="stat-label">当前连续天数</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-value" id="stat-longest-streak">0</div>
+            <div class="stat-label">最长连续天数</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-value" id="stat-all-time">0</div>
+            <div class="stat-label">总训练记录</div>
+          </div>
+        </div>
+        <div class="card" id="stat-muscle-card">
+          <div class="card-header"><h3>🌀 肌群分布</h3></div>
+          <div class="card-body" id="stat-muscle-dist"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>🔡 偏好器械</h3></div>
+          <div class="card-body" id="stat-equipment"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-venue">
+      <div class="view-header">
+        <h2>🏮 场馆风水</h2>
+        <p class="view-desc">上传照片或写一句现场情况，系统会生成场馆评估与场馆版计划，但不改写今日计划。</p>
+      </div>
+
+      <div class="card mystic-panel">
+        <div class="card-header">
+          <h3>👀 现场判势</h3>
+          <span class="badge">独立判断</span>
+        </div>
+        <div class="card-body">
+          <form id="venue-form" onsubmit="analyzeVenueFengshui(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label>上传照片</label>
+                <input type="file" id="venue-file" accept="image/*" class="form-input">
+              </div>
+              <div class="form-group">
+                <label>照片 URL</label>
+                <input type="url" id="venue-url" class="form-input" placeholder="https://...">
+              </div>
+            </div>
+            <div class="form-group venue-note-group">
+              <label>现场补充（可选）</label>
+              <textarea id="venue-note" class="form-input" rows="3" placeholder="例如：卧推架有人，哑铃区较空"></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">🏮 查看场馆风水</button>
+              <button type="button" class="btn btn-outline" onclick="clearVenueFengshui()">清除现场判断</button>
+            </div>
+          </form>
+          <p class="oracle-note" style="margin-top:1rem">这里专门做场馆适配，不会改变今日计划的主逻辑。</p>
+        </div>
+      </div>
+
+      <div id="venue-fengshui-result" class="card venue-result-card" style="display:none">
+        <div class="card-header">
+          <h3>📐 场馆结论</h3>
+          <span class="badge" id="venue-confidence-badge">confidence</span>
+        </div>
+        <div class="card-body">
+          <div class="venue-result-grid">
+            <div class="venue-field">
+              <strong>可用器械</strong>
+              <div class="venue-pill-list" id="venue-available"></div>
+            </div>
+            <div class="venue-field">
+              <strong>被占器械</strong>
+              <div class="venue-pill-list" id="venue-occupied"></div>
+            </div>
+            <div class="venue-field">
+              <strong>不确定</strong>
+              <div class="venue-pill-list" id="venue-uncertain"></div>
+            </div>
+            <div class="venue-field">
+              <strong>可替代器械</strong>
+              <div class="venue-pill-list" id="venue-fallback"></div>
+            </div>
+          </div>
+          <div class="plan-section">
+            <strong>场馆附注：</strong><span class="venue-note-box" id="venue-note-output"></span>
+          </div>
+          <div class="plan-section">
+            <strong>风水建议：</strong><span id="venue-recommendation"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="venue-plan-result" class="card mystic-copy-card venue-plan-card" style="display:none; margin-top:1rem">
+        <div class="card-header">
+          <h3>📜 场馆版计划</h3>
+          <span class="badge" id="venue-plan-tone">气象</span>
+        </div>
+        <div class="card-body">
+          <div class="card-badge">今日宜练</div>
+          <h3 id="venue-plan-title" style="margin:0.5rem 0 0.75rem"></h3>
+          <p class="main-copy-text" id="venue-plan-main-copy"></p>
+          <div class="plan-section">
+            <strong>节律：</strong>
+            <p id="venue-plan-rhythm-exp"></p>
+            <div class="tag-list">
+              <span class="tag tag-yi" id="venue-plan-yi"></span>
+              <span class="tag tag-ji" id="venue-plan-ji"></span>
+            </div>
+          </div>
+          <div class="plan-section">
+            <strong>鼓励：</strong><em id="venue-plan-encouragement"></em>
+          </div>
+        </div>
+      </div>
+
+      <div id="venue-plan-workout-card" class="card" style="display:none; margin-top:1rem">
+        <div class="card-header">
+          <h3>🏋️ 场馆训练内容</h3>
+          <div class="plan-meta">
+            <span class="meta-item">⏱ <span id="venue-plan-duration"></span> 分钟</span>
+            <span class="meta-item">💪 <span id="venue-plan-target-zh"></span></span>
+          </div>
+        </div>
+        <div class="card-body" id="venue-plan-items"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="/static/js/app.js?v=6"></script>
+</body>
+</html>
